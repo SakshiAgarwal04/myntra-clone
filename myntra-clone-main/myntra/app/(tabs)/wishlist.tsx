@@ -3,6 +3,7 @@ import axios from "axios";
 import { useRouter } from "expo-router";
 import { Heart, Trash2 } from "lucide-react-native";
 import React, { useEffect, useState } from "react";
+import { API_BASE } from "@/utils/api";
 import {
   View,
   Text,
@@ -13,60 +14,39 @@ import {
   ActivityIndicator,
 } from "react-native";
 
-// const wishlistItems = [
-//   {
-//     id: 1,
-//     name: "Premium Cotton T-Shirt",
-//     brand: "H&M",
-//     price: "₹799",
-//     discount: "40% OFF",
-//     image:
-//       "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500&auto=format&fit=crop",
-//   },
-//   {
-//     id: 2,
-//     name: "Slim Fit Denim Jacket",
-//     brand: "Levis",
-//     price: "₹2999",
-//     discount: "30% OFF",
-//     image:
-//       "https://images.unsplash.com/photo-1523205771623-e0faa4d2813d?w=500&auto=format&fit=crop",
-//   },
-// ];
-const API_BASE = process.env.API_URL || "http://192.168.1.23:5000";
-
 export default function Wishlist() {
   const router = useRouter();
   const { user } = useAuth();
   const [wishlist, setwishlist] = useState<any>([]);
   const [isLoading, setIsLoading] = useState(false);
+
   useEffect(() => {
     fetchproduct();
   }, [user]);
+
   const fetchproduct = async () => {
     if (user) {
       try {
         setIsLoading(true);
         const bag = await axios.get(`${API_BASE}/wishlist/${user._id}`);
-        // expect an array
         setwishlist(Array.isArray(bag.data) ? bag.data : []);
       } catch (error) {
         console.log(error);
-        setIsLoading(false);
       } finally {
         setIsLoading(false);
       }
     }
   };
-  const handledelete=async(itemid:any)=>{
+
+  const handledelete = async (itemid: any) => {
     try {
-      await axios.delete(`${API_BASE}/wishlist/${itemid}`)
+      await axios.delete(`${API_BASE}/wishlist/${itemid}`);
       fetchproduct();
     } catch (error) {
-      console.log(error)
+      console.log(error);
     }
-   
-  }
+  };
+
   if (!user) {
     return (
       <View style={styles.container}>
@@ -88,6 +68,7 @@ export default function Wishlist() {
       </View>
     );
   }
+
   if (isLoading) {
     return (
       <View style={styles.loaderContainer}>
@@ -95,6 +76,7 @@ export default function Wishlist() {
       </View>
     );
   }
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -107,7 +89,7 @@ export default function Wishlist() {
             <Text style={styles.emptyTitle}>Your wishlist is empty</Text>
           </View>
         ) : (
-          wishlist.map((item:any) => {
+          wishlist.map((item: any) => {
             const p = item.productId || {};
             const imageUri = p.images && p.images.length ? p.images[0] : undefined;
             return (
@@ -121,7 +103,10 @@ export default function Wishlist() {
                     <Text style={styles.discount}>{p.discount || ""}</Text>
                   </View>
                 </View>
-                <TouchableOpacity style={styles.removeButton} onPress={()=>handledelete(item._id)}>
+                <TouchableOpacity
+                  style={styles.removeButton}
+                  onPress={() => handledelete(item._id)}
+                >
                   <Trash2 size={24} color="#ff3f6c" />
                 </TouchableOpacity>
               </View>

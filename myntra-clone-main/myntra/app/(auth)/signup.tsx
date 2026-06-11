@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -12,10 +12,13 @@ import {
 import { useRouter } from "expo-router";
 import { Eye, EyeOff } from "lucide-react-native";
 import React from "react";
+
 import { useAuth } from "@/context/AuthContext";
+import { useAppTheme } from "@/hooks/useAppTheme";
 
 export default function Signup() {
   const { Signup } = useAuth();
+  const { theme } = useAppTheme();
   const router = useRouter();
   const [isloading, setisloading] = useState(false);
   const [formData, setFormData] = useState({
@@ -29,6 +32,101 @@ export default function Signup() {
     email: "",
     password: "",
   });
+
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        container: {
+          flex: 1,
+          backgroundColor: theme.background,
+        },
+        scrollContent: {
+          flexGrow: 1,
+        },
+        backgroundImage: {
+          width: "100%",
+          height: 300,
+          position: "absolute",
+          top: 0,
+        },
+        formContainer: {
+          flex: 1,
+          padding: 20,
+          backgroundColor: theme.surface,
+          opacity: 0.96,
+          marginTop: 250,
+          borderTopLeftRadius: 30,
+          borderTopRightRadius: 30,
+        },
+        title: {
+          fontSize: 28,
+          fontWeight: "bold",
+          marginBottom: 10,
+          color: theme.text,
+        },
+        subtitle: {
+          fontSize: 16,
+          color: theme.mutedText,
+          marginBottom: 30,
+        },
+        inputGroup: {
+          marginBottom: 15,
+        },
+        input: {
+          backgroundColor: theme.inputBackground,
+          color: theme.inputText,
+          padding: 15,
+          borderRadius: 10,
+          fontSize: 16,
+        },
+        inputError: {
+          borderWidth: 1,
+          borderColor: theme.primary,
+        },
+        errorText: {
+          color: theme.primary,
+          fontSize: 12,
+          marginTop: 5,
+          marginLeft: 5,
+        },
+        passwordContainer: {
+          flexDirection: "row",
+          alignItems: "center",
+          backgroundColor: theme.inputBackground,
+          borderRadius: 10,
+        },
+        passwordInput: {
+          flex: 1,
+          padding: 15,
+          fontSize: 16,
+          color: theme.inputText,
+        },
+        eyeIcon: {
+          padding: 15,
+        },
+        button: {
+          backgroundColor: theme.primary,
+          padding: 15,
+          borderRadius: 10,
+          alignItems: "center",
+          marginTop: 20,
+        },
+        buttonText: {
+          color: theme.primaryText,
+          fontSize: 16,
+          fontWeight: "bold",
+        },
+        loginLink: {
+          marginTop: 20,
+          alignItems: "center",
+        },
+        loginText: {
+          color: theme.primary,
+          fontSize: 16,
+        },
+      }),
+    [theme]
+  );
 
   const validateForm = () => {
     let isValid = true;
@@ -65,7 +163,6 @@ export default function Signup() {
 
   const handleSignup = async () => {
     if (validateForm()) {
-      // Here you would typically make an API call to register the user
       try {
         setisloading(true);
         await Signup(formData.fullName, formData.email, formData.password);
@@ -100,10 +197,9 @@ export default function Signup() {
           <TextInput
             style={[styles.input, errors.fullName && styles.inputError]}
             placeholder="Full Name"
+            placeholderTextColor={theme.mutedText}
             value={formData.fullName}
-            onChangeText={(text) =>
-              setFormData({ ...formData, fullName: text })
-            }
+            onChangeText={(text) => setFormData({ ...formData, fullName: text })}
           />
           {errors.fullName ? (
             <Text style={styles.errorText}>{errors.fullName}</Text>
@@ -114,6 +210,7 @@ export default function Signup() {
           <TextInput
             style={[styles.input, errors.email && styles.inputError]}
             placeholder="Email"
+            placeholderTextColor={theme.mutedText}
             value={formData.email}
             onChangeText={(text) => setFormData({ ...formData, email: text })}
             keyboardType="email-address"
@@ -134,10 +231,9 @@ export default function Signup() {
             <TextInput
               style={styles.passwordInput}
               placeholder="Password"
+              placeholderTextColor={theme.mutedText}
               value={formData.password}
-              onChangeText={(text) =>
-                setFormData({ ...formData, password: text })
-              }
+              onChangeText={(text) => setFormData({ ...formData, password: text })}
               secureTextEntry={!showPassword}
             />
             <TouchableOpacity
@@ -145,9 +241,9 @@ export default function Signup() {
               onPress={() => setShowPassword(!showPassword)}
             >
               {showPassword ? (
-                <EyeOff size={20} color="#666" />
+                <EyeOff size={20} color={theme.icon} />
               ) : (
-                <Eye size={20} color="#666" />
+                <Eye size={20} color={theme.icon} />
               )}
             </TouchableOpacity>
           </View>
@@ -161,7 +257,7 @@ export default function Signup() {
           disabled={isloading}
         >
           {isloading ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color={theme.primaryText} />
           ) : (
             <Text style={styles.buttonText}>SIGN UP</Text>
           )}
@@ -177,91 +273,3 @@ export default function Signup() {
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#fff",
-  },
-  scrollContent: {
-    flexGrow: 1,
-  },
-  backgroundImage: {
-    width: "100%",
-    height: 300,
-    position: "absolute",
-    top: 0,
-  },
-  formContainer: {
-    flex: 1,
-    padding: 20,
-    backgroundColor: "rgba(255, 255, 255, 0.9)",
-    marginTop: 250,
-    borderTopLeftRadius: 30,
-    borderTopRightRadius: 30,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: "bold",
-    marginBottom: 10,
-    color: "#3e3e3e",
-  },
-  subtitle: {
-    fontSize: 16,
-    color: "#666",
-    marginBottom: 30,
-  },
-  inputGroup: {
-    marginBottom: 15,
-  },
-  input: {
-    backgroundColor: "#f5f5f5",
-    padding: 15,
-    borderRadius: 10,
-    fontSize: 16,
-  },
-  inputError: {
-    borderWidth: 1,
-    borderColor: "#ff3f6c",
-  },
-  errorText: {
-    color: "#ff3f6c",
-    fontSize: 12,
-    marginTop: 5,
-    marginLeft: 5,
-  },
-  passwordContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#f5f5f5",
-    borderRadius: 10,
-  },
-  passwordInput: {
-    flex: 1,
-    padding: 15,
-    fontSize: 16,
-  },
-  eyeIcon: {
-    padding: 15,
-  },
-  button: {
-    backgroundColor: "#ff3f6c",
-    padding: 15,
-    borderRadius: 10,
-    alignItems: "center",
-    marginTop: 20,
-  },
-  buttonText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "bold",
-  },
-  loginLink: {
-    marginTop: 20,
-    alignItems: "center",
-  },
-  loginText: {
-    color: "#ff3f6c",
-    fontSize: 16,
-  },
-});

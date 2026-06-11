@@ -13,6 +13,9 @@ const Bagroutes = require("./routes/Bagroutes");
 const Wishlistroutes = require("./routes/Wishlistroutes");
 const OrderRoutes = require("./routes/OrderRoutes");
 const RecentRoutes = require("./routes/RecentRoutes");
+const NotificationRoutes = require("./routes/NotificationRoutes");
+const TransactionRoutes = require("./routes/TransactionRoutes");
+const { initializeIndexes } = require("./config/indexStrategy");
 const cors = require('cors');
 
 dotenv.config();
@@ -36,12 +39,22 @@ app.use("/bag", Bagroutes);
 app.use("/wishlist", Wishlistroutes);
 app.use("/Order", OrderRoutes);
 app.use("/recent", RecentRoutes);
+app.use("/notifications", NotificationRoutes);
+app.use("/transactions", TransactionRoutes);
 
 // MongoDB Connection
 mongoose
   .connect(process.env.MONGO_URI)
-  .then(() => {
+  .then(async () => {
     console.log("✅ Mongodb connected successfully");
+    
+    // Initialize recommendation engine indexes
+    try {
+      await initializeIndexes();
+    } catch (error) {
+      console.warn("⚠️  Could not initialize indexes:", error.message);
+      // Don't block startup if indexing fails
+    }
   })
   .catch((err) => {
     console.log("❌ MongoDB connection error:", err.message);

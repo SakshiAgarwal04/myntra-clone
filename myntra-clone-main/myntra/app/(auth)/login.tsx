@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -11,16 +11,107 @@ import {
 import { useRouter } from "expo-router";
 import React from "react";
 import { Eye, EyeOff } from "lucide-react-native";
+
 import { useAuth } from "@/context/AuthContext";
+import { useAppTheme } from "@/hooks/useAppTheme";
 
 export default function Login() {
   const { login } = useAuth();
+  const { theme } = useAppTheme();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [isloading, setisloading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        container: {
+          flex: 1,
+          backgroundColor: theme.background,
+        },
+        backgroundImage: {
+          width: "100%",
+          height: "50%",
+          position: "absolute",
+          top: 0,
+        },
+        formContainer: {
+          flex: 1,
+          justifyContent: "center",
+          padding: 20,
+          backgroundColor: theme.surface,
+          opacity: 0.96,
+          marginTop: "60%",
+          borderTopLeftRadius: 30,
+          borderTopRightRadius: 30,
+        },
+        title: {
+          fontSize: 28,
+          fontWeight: "bold",
+          marginBottom: 10,
+          color: theme.text,
+        },
+        subtitle: {
+          fontSize: 16,
+          color: theme.mutedText,
+          marginBottom: 30,
+        },
+        input: {
+          backgroundColor: theme.inputBackground,
+          color: theme.inputText,
+          padding: 15,
+          borderRadius: 10,
+          marginBottom: 15,
+          fontSize: 16,
+        },
+        passwordContainer: {
+          flexDirection: "row",
+          alignItems: "center",
+          backgroundColor: theme.inputBackground,
+          borderRadius: 10,
+          marginBottom: 15,
+        },
+        passwordInput: {
+          flex: 1,
+          padding: 15,
+          fontSize: 16,
+          color: theme.inputText,
+        },
+        eyeIcon: {
+          padding: 15,
+        },
+        button: {
+          backgroundColor: theme.primary,
+          padding: 15,
+          borderRadius: 10,
+          alignItems: "center",
+          marginTop: 10,
+        },
+        buttonText: {
+          color: theme.primaryText,
+          fontSize: 16,
+          fontWeight: "bold",
+        },
+        errorText: {
+          color: theme.danger,
+          marginTop: 10,
+          textAlign: "center",
+        },
+        signupLink: {
+          marginTop: 20,
+          alignItems: "center",
+        },
+        signupText: {
+          color: theme.primary,
+          fontSize: 16,
+        },
+      }),
+    [theme]
+  );
+
   const handleLogin = async () => {
     try {
       setisloading(true);
@@ -50,6 +141,7 @@ export default function Login() {
         <TextInput
           style={styles.input}
           placeholder="Email"
+          placeholderTextColor={theme.mutedText}
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
@@ -59,6 +151,7 @@ export default function Login() {
           <TextInput
             style={styles.passwordInput}
             placeholder="Password"
+            placeholderTextColor={theme.mutedText}
             value={password}
             onChangeText={setPassword}
             secureTextEntry={!showPassword}
@@ -68,9 +161,9 @@ export default function Login() {
             onPress={() => setShowPassword(!showPassword)}
           >
             {showPassword ? (
-              <EyeOff size={20} color="#666" />
+              <EyeOff size={20} color={theme.icon} />
             ) : (
-              <Eye size={20} color="#666" />
+              <Eye size={20} color={theme.icon} />
             )}
           </TouchableOpacity>
         </View>
@@ -80,7 +173,7 @@ export default function Login() {
           disabled={isloading}
         >
           {isloading ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color={theme.primaryText} />
           ) : (
             <Text style={styles.buttonText}>LOGIN</Text>
           )}
@@ -97,83 +190,3 @@ export default function Login() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#fff",
-  },
-  backgroundImage: {
-    width: "100%",
-    height: "50%",
-    position: "absolute",
-    top: 0,
-  },
-  formContainer: {
-    flex: 1,
-    justifyContent: "center",
-    padding: 20,
-    backgroundColor: "rgba(255, 255, 255, 0.9)",
-    marginTop: "60%",
-    borderTopLeftRadius: 30,
-    borderTopRightRadius: 30,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: "bold",
-    marginBottom: 10,
-    color: "#3e3e3e",
-  },
-  subtitle: {
-    fontSize: 16,
-    color: "#666",
-    marginBottom: 30,
-  },
-  input: {
-    backgroundColor: "#f5f5f5",
-    padding: 15,
-    borderRadius: 10,
-    marginBottom: 15,
-    fontSize: 16,
-  },
-  passwordContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#f5f5f5",
-    borderRadius: 10,
-    marginBottom: 15,
-  },
-  passwordInput: {
-    flex: 1,
-    padding: 15,
-    fontSize: 16,
-  },
-  eyeIcon: {
-    padding: 15,
-  },
-  button: {
-    backgroundColor: "#ff3f6c",
-    padding: 15,
-    borderRadius: 10,
-    alignItems: "center",
-    marginTop: 10,
-  },
-  buttonText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "bold",
-  },
-  errorText: {
-    color: "#d32f2f",
-    marginTop: 10,
-    textAlign: "center",
-  },
-  signupLink: {
-    marginTop: 20,
-    alignItems: "center",
-  },
-  signupText: {
-    color: "#ff3f6c",
-    fontSize: 16,
-  },
-});

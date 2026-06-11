@@ -14,6 +14,7 @@ import React, { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import axios from "axios";
 import RecentlyViewed from "../components/RecentlyViewed";
+import { API_BASE } from "@/utils/api";
 
 // const categories = [
 //   {
@@ -119,8 +120,8 @@ export default function Home() {
     const fetchproduct = async () => {
       try {
         setIsLoading(true);
-        const cat = await axios.get("http://192.168.1.23:5000/category");
-        const product = await axios.get("http://192.168.1.23:5000/product");
+        const cat = await axios.get(`${API_BASE}/category`);
+        const product = await axios.get(`${API_BASE}/product`);
         setcategories(cat.data);
         setproduct(product.data);
       } catch (error) {

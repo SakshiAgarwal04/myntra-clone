@@ -1,8 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { getLocalRecentlyViewed, syncWithServer, sendViewToServer } from "../utils/recentlyViewed";
-
-const API_BASE = process.env.API_URL || "http://localhost:5000";
+import { getLocalRecentlyViewed, syncWithServer, sendViewToServer } from "@/utils/recentlyViewed";
+import { API_BASE } from "@/utils/api";
 
 export type RecentItem = { productId: string; viewedAt: string; };
 

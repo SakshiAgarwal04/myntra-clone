@@ -2,9 +2,8 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { getUserData, saveUserData, clearUserData } from "@/utils/storage";
 import React from "react";
 import axios from "axios";
-import { syncWithServer } from "@/app/utils/recentlyViewed";
-// Base API URL — prefer an environment variable, fallback to localhost
-const API_BASE = process.env.API_URL || "http://localhost:5000";
+import { syncWithServer } from "@/utils/recentlyViewed";
+import { API_BASE } from "@/utils/api";
 type AuthContextType = {
   isAuthenticated: boolean;
   user: { _id: string; name: string; email: string } | null;

@@ -14,9 +14,8 @@ import { Heart, ShoppingBag } from "lucide-react-native";
 import React from "react";
 import { useAuth } from "@/context/AuthContext";
 import axios from "axios";
-import { addLocalView, sendViewToServer } from "../utils/recentlyViewed";
-
-const API_BASE = process.env.API_URL || "https://myntra-clone-xj36.onrender.com";
+import { addLocalView, sendViewToServer } from "@/utils/recentlyViewed";
+import { API_BASE } from "@/utils/api";
 
 // Mock product data - in a real app, this would come from an API
 // const products = {
@@ -163,7 +162,7 @@ export default function ProductDetails() {
     }
 
     try {
-      await axios.post(`https://myntra-clone-xj36.onrender.com/wishlist`, {
+      await axios.post(`${API_BASE}/wishlist`, {
         userId: user._id,
         productId: id,
       });
@@ -186,7 +185,7 @@ export default function ProductDetails() {
     }
     try {
       setLoading(true);
-      await axios.post(`https://myntra-clone-xj36.onrender.com/bag`, {
+      await axios.post(`${API_BASE}/bag`, {
         userId: user._id,
         productId: id,
         size: selectedSize,

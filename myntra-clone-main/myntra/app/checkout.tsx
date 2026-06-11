@@ -2,8 +2,8 @@ import { useAuth } from "@/context/AuthContext";
 import axios from "axios";
 import { useRouter } from "expo-router";
 import { CreditCard, MapPin, Truck } from "lucide-react-native";
-import React from "react";
-import { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { API_BASE } from "@/utils/api";
 import {
   View,
   Text,
@@ -11,29 +11,64 @@ import {
   ScrollView,
   TextInput,
   TouchableOpacity,
+  ActivityIndicator,
 } from "react-native";
 
 export default function Checkout() {
   const [loading, setLoading] = useState(false);
+  const [subtotal, setSubtotal] = useState(0);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const router = useRouter();
   const { user } = useAuth();
-  const handleplaceorder = async() => {
+
+  useEffect(() => {
+    fetchSubtotal();
+  }, [user]);
+
+  const fetchSubtotal = async () => {
+    if (!user) {
+      return;
+    }
+    try {
+      const response = await axios.get(`${API_BASE}/bag/${user._id}`);
+      const items = Array.isArray(response.data) ? response.data : [];
+      const activeItems = items.filter((item: any) => item.status === "active");
+      const total = activeItems.reduce(
+        (sum: number, item: any) => sum + (item.productId?.price || 0) * item.quantity,
+        0
+      );
+      setSubtotal(total);
+      setErrorMessage(null);
+    } catch (error: any) {
+      console.log(error);
+      setErrorMessage(error?.response?.data?.message || "Unable to load cart total.");
+    }
+  };
+
+  const handlePlaceOrder = async () => {
     if (!user) {
       router.push("/login");
       return;
     }
     try {
-      await axios.post(`http://192.168.1.23:5000/order/create/${user._id}`, {
+      setLoading(true);
+      await axios.post(`${API_BASE}/order/create/${user._id}`, {
         shippingAddress: "123 Main Street, Apt 4B, New York, NY, 10001",
         paymentMethod: "Card",
       });
       router.push("/orders");
-    } catch (error) {
+    } catch (error: any) {
       console.log(error);
+      setErrorMessage(error?.response?.data?.message || "Unable to place order.");
+    } finally {
+      setLoading(false);
     }
-
-    
   };
+
+  const shippingFee = subtotal > 0 ? 99 : 0;
+  const taxAmount = Math.round(subtotal * 0.05);
+  const total = subtotal + shippingFee + taxAmount;
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -46,105 +81,73 @@ export default function Checkout() {
             <Text style={styles.sectionTitle}>Shipping Address</Text>
           </View>
           <View style={styles.form}>
-            <TextInput
-              style={styles.input}
-              placeholder="Full Name"
-              defaultValue="John Doe"
-            />
-            <TextInput
-              style={styles.input}
-              placeholder="Address Line 1"
-              defaultValue="123 Main Street"
-            />
-            <TextInput
-              style={styles.input}
-              placeholder="Address Line 2"
-              defaultValue="Apt 4B"
-            />
+            <TextInput style={styles.input} placeholder="Full Name" defaultValue="John Doe" />
+            <TextInput style={styles.input} placeholder="Address Line 1" defaultValue="123 Main Street" />
+            <TextInput style={styles.input} placeholder="Address Line 2" defaultValue="Apt 4B" />
             <View style={styles.row}>
-              <TextInput
-                style={[styles.input, styles.halfInput]}
-                placeholder="City"
-                defaultValue="New York"
-              />
-              <TextInput
-                style={[styles.input, styles.halfInput]}
-                placeholder="State"
-                defaultValue="NY"
-              />
+              <TextInput style={[styles.input, styles.halfInput]} placeholder="City" defaultValue="New York" />
+              <TextInput style={[styles.input, styles.halfInput]} placeholder="State" defaultValue="NY" />
             </View>
             <View style={styles.row}>
-              <TextInput
-                style={[styles.input, styles.halfInput]}
-                placeholder="Postal Code"
-                defaultValue="10001"
-              />
-              <TextInput
-                style={[styles.input, styles.halfInput]}
-                placeholder="Country"
-                defaultValue="United States"
-              />
+              <TextInput style={[styles.input, styles.halfInput]} placeholder="Postal Code" defaultValue="10001" />
+              <TextInput style={[styles.input, styles.halfInput]} placeholder="Country" defaultValue="United States" />
             </View>
           </View>
         </View>
-        {/* Payment Section */}
+
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <CreditCard size={24} color="#ff3f6c" />
             <Text style={styles.sectionTitle}>Payment Method</Text>
           </View>
           <View style={styles.form}>
-            <TextInput
-              style={styles.input}
-              placeholder="Card Number"
-              defaultValue="**** **** **** 4242"
-            />
+            <TextInput style={styles.input} placeholder="Card Number" defaultValue="**** **** **** 4242" />
             <View style={styles.row}>
-              <TextInput
-                style={[styles.input, styles.halfInput]}
-                placeholder="Expiry Date"
-                defaultValue="12/25"
-              />
-              <TextInput
-                style={[styles.input, styles.halfInput]}
-                placeholder="CVV"
-                defaultValue="***"
-              />
+              <TextInput style={[styles.input, styles.halfInput]} placeholder="Expiry Date" defaultValue="12/25" />
+              <TextInput style={[styles.input, styles.halfInput]} placeholder="CVV" defaultValue="***" />
             </View>
           </View>
         </View>
-        {/* Order Summary */}
+
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Truck size={24} color="#ff3f6c" />
             <Text style={styles.sectionTitle}>Order Summary</Text>
           </View>
           <View style={styles.summary}>
+            {errorMessage ? (
+              <Text style={styles.errorText}>{errorMessage}</Text>
+            ) : null}
             <View style={styles.summaryRow}>
               <Text style={styles.summaryLabel}>Subtotal</Text>
-              <Text style={styles.summaryValue}>₹3,798</Text>
+              <Text style={styles.summaryValue}>₹{subtotal}</Text>
             </View>
             <View style={styles.summaryRow}>
               <Text style={styles.summaryLabel}>Shipping</Text>
-              <Text style={styles.summaryValue}>₹99</Text>
+              <Text style={styles.summaryValue}>₹{shippingFee}</Text>
             </View>
             <View style={styles.summaryRow}>
               <Text style={styles.summaryLabel}>Tax</Text>
-              <Text style={styles.summaryValue}>₹190</Text>
+              <Text style={styles.summaryValue}>₹{taxAmount}</Text>
             </View>
             <View style={[styles.summaryRow, styles.total]}>
               <Text style={styles.totalLabel}>Total</Text>
-              <Text style={styles.totalValue}>₹4,087</Text>
+              <Text style={styles.totalValue}>₹{total}</Text>
             </View>
           </View>
         </View>
       </ScrollView>
       <View style={styles.footer}>
         <TouchableOpacity
-          style={styles.placeOrderButton}
-          onPress={handleplaceorder}
+          style={[styles.placeOrderButton, (loading || subtotal === 0) && styles.placeOrderButtonDisabled]}
+          onPress={handlePlaceOrder}
+          disabled={loading || subtotal === 0}
         >
-          <Text style={styles.placeOrderButtonText}>PLACE ORDER</Text>
+          {loading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={styles.placeOrderButtonText}>PLACE ORDER</Text>
+          )}
         </TouchableOpacity>
       </View>
     </View>
@@ -257,9 +260,16 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: "center",
   },
+  placeOrderButtonDisabled: {
+    opacity: 0.6,
+  },
   placeOrderButtonText: {
     color: "#fff",
     fontSize: 16,
     fontWeight: "bold",
+  },
+  errorText: {
+    color: "#9f1a1a",
+    marginBottom: 10,
   },
 });

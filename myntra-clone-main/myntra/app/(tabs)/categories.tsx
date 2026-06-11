@@ -21,6 +21,7 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { Search, X } from "lucide-react-native";
 import axios from "axios";
+import { API_BASE } from "@/utils/api";
 
 // const categories = [
 //   {
@@ -134,7 +135,7 @@ export default function TabTwoScreen() {
     const fetchproduct = async () => {
       try {
         setIsLoading(true);
-        const cat = await axios.get("http://192.168.1.23:5000/category");
+        const cat = await axios.get(`${API_BASE}/category`);
         setcategories(cat.data);
       } catch (error) {
         console.log(error);

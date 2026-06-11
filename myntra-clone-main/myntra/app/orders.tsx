@@ -21,6 +21,7 @@ import {
 import React from "react";
 import axios from "axios";
 import { useAuth } from "@/context/AuthContext";
+import { API_BASE } from "@/utils/api";
 
 const orders = [
   {
@@ -143,7 +144,7 @@ export default function Orders() {
         try {
           setIsLoading(true);
           const product = await axios.get(
-            `http://192.168.1.23:5000/order/user/${user._id}`
+            `${API_BASE}/order/user/${user._id}`
           );
           setorder(product.data);
         } catch (error) {
